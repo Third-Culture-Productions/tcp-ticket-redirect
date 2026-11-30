@@ -19,9 +19,6 @@
   ],
   "tour_page": {"title": "All tour dates & info", "url": "https://www.nyamean.com/shows"},
   "links_after_shows": [
-    {"section": "Berlin Shows"},
-    {"berlin_shows": true},
-    {"title": "All What is Love English Comedy Shows in Berlin", "url": "https://fienta.com/s/what-is-love", "utm_campaign": "berlin-wil"},
     {"section": "Podcast & Videos"},
     {"title": "Youtube @nyamean", "url": "https://www.youtube.com/@nyamean"},
     {"title": "Watch Full Third Culture Talk Podcast on Youtube", "url": "https://www.youtube.com/@thirdculturetalkpod"},
