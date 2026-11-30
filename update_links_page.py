@@ -20,7 +20,7 @@ or sold out, dated today or later in Berlin time, and not in exclude_event_ids
 
 Berlin lineup shows (WIL/WIP/Comfort, links.json berlin_shows) pass the same
 filters and sit in the same "Upcoming Shows" list as the tour, in date order,
-as "<date> · Berlin" (since 2026-11-30, Nya). 2026-11-26 → 11-30 they had their own
+as "<date> · Berlin (<show>)" (since 2026-11-30, Nya). 2026-11-26 → 11-30 they had their own
 "Berlin Shows" section with the WIL series link; that section and link were removed.
 
 Every Fienta link carries utm_source=golinks&utm_medium=btn so ticket sales from
@@ -285,17 +285,17 @@ def render_show(event: dict, config: dict) -> str:
 
 
 def render_berlin_show(event: dict, config: dict) -> str:
-    """'Tue 8 Dec · Berlin' / 'What is Love? · SaliGari Bar · 20:00' — same shape as a tour
-    row, since it sits in the same date-ordered list; campaign berlin-<code>-<d><mon>."""
+    """'Tue 8 Dec · Berlin (What is Love?)' / 'SaliGari Bar · 20:00' — show name beside the
+    city at the same size (Nya, 2026-11-30); campaign berlin-<code>-<d><mon>."""
     entry = berlin_show_of(event, config)
     start = datetime.strptime(event["starts_at"], "%Y-%m-%d %H:%M:%S")
     day_month = f"{start.day} {MONTHS[start.month - 1]}"
     date_label = f"{WEEKDAYS[start.weekday()]} {day_month}"
     badge = '<span class="badge">Sold out</span>' if event.get("sale_status") == "soldOut" else ""
-    meta = " · ".join(p for p in (entry["name"], venue_of(event, config), start.strftime("%H:%M")) if p)
+    meta = " · ".join(p for p in (venue_of(event, config), start.strftime("%H:%M")) if p)
     campaign = f"berlin-{entry['code']}-{start.day}{MONTHS[start.month - 1].lower()}"
     inner = (
-        f'<span class="show-date">{html.escape(date_label)} · Berlin{badge}</span>'
+        f'<span class="show-date">{html.escape(date_label)} · Berlin ({html.escape(entry["name"])}){badge}</span>'
         f'<span class="show-meta">{html.escape(meta)}</span>'
     )
     return link_item(with_utm(event["url"], campaign), inner, f"Berlin: {entry['name']} {day_month}")
