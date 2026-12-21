@@ -144,5 +144,22 @@ footer a { color: var(--text); }
 <footer>&copy; 2026 Third Culture Productions<br>
 <a href="https://www.nyamean.com/impressum">Impressum</a> · <a href="https://www.nyamean.com/datenschutzerklarung">Datenschutz</a></footer>
 </main>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search).get("utm_source");
+  if (!p) return;
+  p = p.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+  if (!p) return;
+  document.querySelectorAll('a[href*="utm_source=golinks"]').forEach(function (a) {
+    try {
+      var u = new URL(a.href);
+      if (!u.searchParams.has("utm_content")) {
+        u.searchParams.set("utm_content", p);
+        a.href = u.toString();
+      }
+    } catch (e) {}
+  });
+})();
+</script>
 </body>
 </html>

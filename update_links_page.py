@@ -25,7 +25,9 @@ as "<date> · Berlin (<show>)" (since 2026-11-30, Nya). 2026-11-26 → 11-30 the
 
 Every Fienta link carries utm_source=golinks&utm_medium=btn so ticket sales from
 this page stay separable from Linktree's (utm_source=linktree) in the
-show-tracker's source attribution.
+show-tracker's source attribution. In the browser, PLATFORM_SCRIPT adds
+utm_content=<platform> from the page's own ?utm_source= (the bio link that sent the
+visitor), so each ticket also records which platform's bio it came through.
 
 Usage:
     python update_links_page.py
@@ -160,9 +162,34 @@ footer a {{ color: var(--text); }}
 <footer>&copy; {year} Third Culture Productions<br>
 <a href="https://www.nyamean.com/impressum">Impressum</a> · <a href="https://www.nyamean.com/datenschutzerklarung">Datenschutz</a></footer>
 </main>
+{platform_script}
 </body>
 </html>
 """
+
+# Which bio sent the visitor (Nya, 2026-12-21). The bio links on each platform point to
+# go.nyamean.com/?utm_source=<platform>; this copies that value into every ticket button's
+# utm_content, so a Fienta ticket reads utm_source=golinks + utm_content=<platform>. Ticket
+# classification is unchanged: show-tracker buckets by utm_source=golinks, and only a 10+
+# digit utm_content counts as a Meta ad ID. Runs in the visitor's browser only: no cookies or
+# storage, nothing sent anywhere, and a direct visit (no utm_source) leaves the links as built.
+PLATFORM_SCRIPT = """<script>
+(function () {
+  var p = new URLSearchParams(location.search).get("utm_source");
+  if (!p) return;
+  p = p.toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 30);
+  if (!p) return;
+  document.querySelectorAll('a[href*="utm_source=golinks"]').forEach(function (a) {
+    try {
+      var u = new URL(a.href);
+      if (!u.searchParams.has("utm_content")) {
+        u.searchParams.set("utm_content", p);
+        a.href = u.toString();
+      }
+    } catch (e) {}
+  });
+})();
+</script>"""
 
 
 def berlin_show_of(event: dict, config: dict) -> dict | None:
@@ -358,6 +385,7 @@ def build_page(config: dict, events: list[dict], berlin_events: list[dict], year
         tour_page=link_item(tour_page["url"], html.escape(tour_page["title"]), tour_page["title"]),
         links_after=render_links(config["links_after_shows"], config),
         year=year,
+        platform_script=PLATFORM_SCRIPT,
     )
 
 
